@@ -6,7 +6,7 @@
   <meta name="description" content="Track India's data and AI job market, compare skill demand and plan your study sessions.">
   <title>Career Radar | Data & AI</title>
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=internship-pane-2"></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -27,12 +27,15 @@
       <label>Search<input id="query" type="search" placeholder="City, company or skill"></label>
     </div>
     <section id="jobs" aria-labelledby="heading">
-      <div id="summary" class="stats"></div>
-      <div class="section-head"><h2 id="listing-title">Open roles</h2><a id="linkedin" target="_blank" rel="noopener">Search LinkedIn</a></div>
-      <p class="muted" id="coverage"></p>
-      <div id="listings" class="stack"></div>
-      <button id="more" type="button" class="secondary" hidden>Show more jobs</button>
+      <div id="listing-pane">
+        <div id="summary" class="stats"></div>
+        <div class="section-head"><h2 id="listing-title">Open roles</h2><a id="linkedin" target="_blank" rel="noopener">Search LinkedIn</a></div>
+        <p class="muted" id="coverage"></p>
+        <div id="listings" class="stack"></div>
+        <button id="more" type="button" class="secondary" hidden>Show more jobs</button>
+      </div
     </section>
+    <section id="internships" aria-labelledby="heading" hidden></section>
     <section id="skills" aria-labelledby="heading" hidden>
       <div class="card"><h2>Skills mentioned in postings</h2><p class="muted" id="sample"></p><div id="rankings"></div></div>
       <div class="section-head"><h2>Study starting points</h2></div><div id="guides" class="guides"></div>

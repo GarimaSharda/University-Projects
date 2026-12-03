@@ -39,10 +39,17 @@ function selectPanel() {
   const hash = location.hash.slice(1);
   const selected = Object.hasOwn(panels, hash) ? hash : 'jobs';
   for (const key of Object.keys(panels)) {
-    if (key !== 'internships') byId(key).hidden = key !== selected && !(key === 'jobs' && selected === 'internships');
+    byId(key).hidden = key !== selected;
     const tab = document.querySelector('nav a[href="#' + key + '"]');
     if (key === selected) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
+  }
+  if (selected === 'jobs' || selected === 'internships') {
+    byId(selected).append(byId('listing-pane'));
+  }
+  if (selected === 'internships' && activePanel !== selected) {
+    byId('role').value = '';
+    byId('query').value = '';
   }
   activePanel = selected;
   limit = 20;
