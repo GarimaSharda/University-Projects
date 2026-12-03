@@ -1,5 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { roles, terms, india } from '../site/catalog.mjs';
+import { experienceRequirement } from './experience.mjs';
 
 const boards = {
   Razorpay:'razorpay', PhonePe:'phonepe', Meesho:'meesho', Tekion:'tekion',
@@ -7,10 +8,18 @@ const boards = {
   Cloudflare:'cloudflare', 'HackerRank':'hackerrank', 'G2':'g2crowd',
   'Freshworks':'freshworks', 'Expedia Group':'expediagroup', 'GitLab':'gitlab',
   'Fivetran':'fivetran', 'Elastic':'elastic', 'Twilio':'twilio',
-  'Postman':'postman', 'Okta':'okta', 'Nutanix':'nutanix', 'Rubrik':'rubrik'
+  'Postman':'postman', 'Okta':'okta', 'Nutanix':'nutanix', 'Rubrik':'rubrik',
+  'Coinbase':'coinbase', 'Canonical':'canonical', 'Confluent':'confluent', 'Cohesity':'cohesity', 'Zuora':'zuora',
+  '6sense':'6sense', 'Zscaler':'zscaler', 'Guidewire':'guidewire', 'EarnIn':'earnin', 'Vimeo':'vimeo',
+  'Samsara':'samsara', 'Motive':'motive', 'Rippling':'rippling', 'Affirm':'affirm', 'Cloudera':'cloudera', 'Deliveroo':'deliveroo'
 };
 const lever = { 'Agoda':'agoda', 'Karya':'karya', 'BrowserStack':'browserstack', 'Mindtickle':'mindtickle' };
-const smart = { Bosch:'BoschGroup', Visa:'Visa', WNS:'WNSGlobalServices', Experian:'Experian', ServiceNow:'ServiceNow', 'Sopra Steria':'SopraSteria1', 'Publicis Sapient':'PublicisGroupe', Nagarro:'Nagarro1', AECOM:'AECOM2' };
+const smart = {
+  Bosch:'BoschGroup', Visa:'Visa', WNS:'WNSGlobalServices', Experian:'Experian', ServiceNow:'ServiceNow', 'Sopra Steria':'SopraSteria1',
+  'Publicis Sapient':'PublicisGroupe', Nagarro:'Nagarro1', AECOM:'AECOM2', 'Western Digital':'WesternDigital', 'Sandisk':'Sandisk',
+  'Syngenta':'SyngentaGroup', 'NielsenIQ':'NielsenIQ', 'Sutherland':'Sutherland', 'Sia':'Sia', 'Version 1':'Version1',
+  'Eurofins':'Eurofins', 'Informa':'InformaGroupPlc', 'Endava':'Endava', 'Wiley':'Wiley'
+};
 const decode = value => value.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (full, key) => {
   if (key[0] !== '#') return {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '}[key.toLowerCase()];
   const point = key[1].toLowerCase() === 'x' ? parseInt(key.slice(2), 16) : Number(key.slice(1));
@@ -26,6 +35,8 @@ function summarize(job, company, provider) {
   const location = [job.location?.name ?? job.categories?.location, ...(job.offices ?? []).map(office => office.name), ...(job.categories?.allLocations ?? [])].filter(Boolean);
   const lines = provider !== 'Lever' ? plain(job.content) :
     [...plain(job.description), ...(job.lists ?? []).flatMap(section => [section.text ?? '', ...plain(section.content)]), ...plain(job.additional)];
+  const experience = experienceRequirement(lines);
+  if (!experience) return null;
   const deadline = lines.find(line => /application deadline|closing date|apply (?:by|before|until|through)|applications close/i.test(line) && /\d|until filled|rolling/i.test(line));
   const matches = new Set();
   const requirements = [];
@@ -44,7 +55,7 @@ function summarize(job, company, provider) {
   return {
     id: provider + '-' + job.id, title, role, company, provider, location: [...new Set(location)].join(' · ') || 'Location not listed',
     india: location.some(place => india.test(place)), url: url.href, deadline: deadline?.slice(0, 300) ?? null,
-    skills: [...matches], requirements: [...new Set(requirements)].slice(0, 12).map(line => line.slice(0, 500))
+    experience: experience.evidence.slice(0, 500), skills: [...matches], requirements: [...new Set(requirements)].slice(0, 12).map(line => line.slice(0, 500))
   };
 }
 
@@ -67,7 +78,7 @@ async function readIndiaBoard(company, token) {
   const root = 'https://api.smartrecruiters.com/v1/companies/' + token + '/postings';
   const matches = [];
   for (let offset = 0; ; offset += 100) {
-    const page = await getJson(root + '?country=IN&limit=100&offset=' + offset);
+    const page = await getJson(root + '?country=in&limit=100&offset=' + offset);
     matches.push(...page.content.filter(posting => Object.values(roles).some(([pattern]) => pattern.test(posting.name))));
     if (page.content.length < 100 || offset + 100 >= page.totalFound) break;
   }

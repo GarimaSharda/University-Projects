@@ -1,4 +1,4 @@
-﻿import { roles } from './catalog.mjs';
+import { roles } from './catalog.mjs';
 
 const byId = id => document.getElementById(id);
 const panels = {jobs:'Job market', skills:'Skills radar', study:'Study tracker'};
@@ -57,7 +57,7 @@ function jobCard(job) {
   head.append(identity, link('View posting', job.url));
   const chips = el('div', undefined, 'chips');
   chips.append(...job.skills.map(skill => el('span', skill, 'chip')));
-  card.append(head, el('p', job.deadline || 'Closing date not listed', 'muted'), chips);
+  card.append(head, el('p', job.experience, 'experience'), el('p', job.deadline || 'Closing date not listed', 'muted'), chips);
   if (job.requirements.length) {
     const details = el('details');
     const list = el('ul');
@@ -95,7 +95,7 @@ function renderMarket() {
   byId('linkedin').href = 'https://www.linkedin.com/jobs/search/?' + new URLSearchParams({keywords, location: market === 'India' ? 'India' : ''});
   const jobs = (snapshot?.jobs ?? []).filter(job => {
     const content = [job.title, job.company, job.location, ...job.skills].join(' ').toLowerCase();
-    return (market !== 'India' || job.india) && (!role || job.role === role) && query.every(word => content.includes(word));
+    return Boolean(job.experience) && (market !== 'India' || job.india) && (!role || job.role === role) && query.every(word => content.includes(word));
   });
   stats('summary', [[jobs.length, 'Matching jobs'], [new Set(jobs.map(job => job.company)).size, 'Employers'], [jobs.filter(job => job.deadline).length, 'With deadlines']]);
   const empty = feedError ? 'The job snapshot could not be loaded.' : snapshot?.updatedAt ? 'No postings match these filters.' : 'Waiting for the first employer feed refresh.';
@@ -134,7 +134,7 @@ try {
   snapshot = await response.json();
   byId('freshness').textContent = snapshot.updatedAt ? 'Updated ' + new Intl.DateTimeFormat('en-IN', {dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Kolkata'}).format(new Date(snapshot.updatedAt)) + ' IST' : 'Awaiting first refresh';
   const coverage = byId('coverage');
-  coverage.textContent = 'Employer-feed sample · ' + snapshot.sources.length + ' boards available' + (snapshot.failed.length ? ' · ' + snapshot.failed.length + ' unavailable' : '');
+  coverage.textContent = 'Explicit 3–4 year experience requirements · ' + snapshot.sources.length + ' boards available' + (snapshot.failed.length ? ' · ' + snapshot.failed.length + ' unavailable' : '');
   if (snapshot.sources.length) coverage.title = snapshot.sources.map(source => source.company).join(', ');
 } catch {
   feedError = true;
