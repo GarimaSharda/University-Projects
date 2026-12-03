@@ -4,7 +4,7 @@ An India-first dashboard for Data Analyst, Data Scientist, ML Engineer, AI Engin
 
 - The feed includes postings with an explicit three- or four-year experience requirement, including open-ended and bounded ranges starting at three or four. It excludes postings with a detected minimum above four and displays the source line for review.
 - Job market includes employer links, extracted qualification excerpts and closing dates when stated in posting text. LinkedIn searches are direct links.
-- Paid internships appear in their own pane and require a stated stipend, explicit paid status, or disclosed salary. The three-to-four-year requirement applies to regular roles.
+- The refresh generates a standalone paid internships page with separate India-based and India-eligible remote listings, including public remote listings from Himalayas. Internships require a stated stipend, explicit paid status, or disclosed salary. The three-to-four-year requirement applies to regular roles.
 - Skills radar counts each detected skill once per matching job. Rankings reflect the selected employer-feed sample and filters. Study starting points are curated.
 - Study tasks, dates, statuses and minutes stay in browser storage. JSON export and import support backups.
 

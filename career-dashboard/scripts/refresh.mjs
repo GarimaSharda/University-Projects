@@ -1,4 +1,7 @@
 import { writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { writeInternships } from './internships-page.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { roles, terms, india } from '../site/catalog.mjs';
 import { experienceRequirement } from './experience.mjs';
@@ -77,7 +80,9 @@ function summarize(job, company, provider) {
   if (url.protocol !== 'https:') return null;
   return {
     id: provider + '-' + job.id, title, role, company, provider, location: [...new Set(location)].join(' · ') || 'Location not listed',
-    india: location.some(place => india.test(place)), url: url.href, deadline: deadline?.slice(0, 300) ?? null,
+    india: job.indiaEligible === true || location.some(place => india.test(place) ||
+      (internship && /\b(?:worldwide|work from anywhere|anywhere in the world)\b/i.test(place))),
+    remote: job.remote === true || location.some(place => /\b(?:remote|work from home)\b/i.test(place)), url: url.href, deadline: deadline?.slice(0, 300) ?? null,
     kind: internship ? 'internship' : 'job', experience: experience?.evidence.slice(0, 500) ?? null, pay: pay?.slice(0, 400) ?? null, skills: [...matches], requirements: [...new Set(requirements)].slice(0, 12).map(line => line.slice(0, 500))
   };
 }
@@ -115,6 +120,7 @@ async function readIndiaBoard(company, token) {
       return summarize({
         id: posting.id, title: posting.name, employmentType: posting.typeOfEmployment?.label,
         location: {name: [posting.location?.city, posting.location?.region, 'India'].filter(Boolean).join(', ')},
+        remote: posting.location?.remote === true,
         absolute_url: info.postingUrl || 'https://jobs.smartrecruiters.com/' + token + '/' + posting.id,
         content
       }, company, 'SmartRecruiters');
@@ -130,7 +136,7 @@ async function readAshby(company, token) {
       .find(item => item.compensationType === 'Salary' && item.minValue > 0);
     return summarize({
       id: job.jobUrl.split('/').filter(Boolean).at(-1), title: job.title, absolute_url: job.jobUrl,
-      employmentType: job.employmentType, location: {name: job.location},
+      employmentType: job.employmentType, location: {name: job.location}, remote: job.isRemote === true || job.workplaceType === 'Remote',
       offices: (job.secondaryLocations ?? []).map(place => ({name: place.location})),
       content: job.descriptionHtml || job.descriptionPlain,
       salary: salary ? job.compensation.scrapeableCompensationSalarySummary || 'Salary disclosed on employer posting' : null
@@ -211,8 +217,36 @@ async function readYouth4work() {
   return {company:'Youth4work', provider:'Youth4work', jobs};
 }
 
-const sources = [...Object.entries(boards).map(entry => [...entry, 'Greenhouse']), ...Object.entries(lever).map(entry => [...entry, 'Lever']), ...Object.entries(smart).map(entry => [...entry, 'SmartRecruiters']), ...Object.entries(ashby).map(entry => [...entry, 'Ashby']), ['Amazon', '', 'Amazon Jobs'], ['Youth4work', '', 'Youth4work']];
-const readers = {SmartRecruiters:readIndiaBoard, Ashby:readAshby, 'Amazon Jobs':readAmazon, Youth4work:readYouth4work};
+async function readRemoteInternships() {
+  const jobs = [];
+  for (let pageNumber = 1; ; pageNumber++) {
+    const query = new URLSearchParams({country:'IN', employment_type:'Intern', page:pageNumber});
+    const page = await getJson('https://himalayas.app/jobs/api/search?' + query);
+    for (const job of page.jobs) {
+      if (job.expiryDate && job.expiryDate * 1000 <= Date.now()) continue;
+      // The country-filtered endpoint also checks the posting's time-zone restrictions.
+      const worldwide = Array.isArray(job.locationRestrictions) && !job.locationRestrictions.length;
+      const minimum = job.minSalary;
+      const maximum = job.maxSalary;
+      const amounts = [minimum, maximum].filter(amount => Number.isFinite(amount) && amount > 0);
+      const salary = amounts.length && job.currency
+        ? [job.currency, [...new Set(amounts)].join('–') + (minimum > 0 && !(maximum > 0) ? '+' : ''), job.salaryPeriod || 'annual'].join(' ')
+        : null;
+      const post = summarize({
+        id:job.guid, title:job.title, employmentType:job.employmentType,
+        absolute_url:job.applicationLink, location:{name:worldwide ? 'Remote · Worldwide' : 'Remote · India eligible'},
+        remote:true, indiaEligible:true, content:job.description || job.excerpt, salary
+      }, job.companyName, 'Himalayas');
+      if (post) jobs.push(post);
+    }
+    if (!page.jobs.length || page.offset + page.jobs.length >= page.totalCount) break;
+    await delay(1100);
+  }
+  return {company:'Himalayas', provider:'Himalayas', jobs};
+}
+
+const sources = [...Object.entries(boards).map(entry => [...entry, 'Greenhouse']), ...Object.entries(lever).map(entry => [...entry, 'Lever']), ...Object.entries(smart).map(entry => [...entry, 'SmartRecruiters']), ...Object.entries(ashby).map(entry => [...entry, 'Ashby']), ['Amazon', '', 'Amazon Jobs'], ['Youth4work', '', 'Youth4work'], ['Himalayas', '', 'Himalayas']];
+const readers = {SmartRecruiters:readIndiaBoard, Ashby:readAshby, 'Amazon Jobs':readAmazon, Youth4work:readYouth4work, Himalayas:readRemoteInternships};
 const results = await Promise.allSettled(sources.map(entry => (readers[entry[2]] ?? readBoard)(...entry)));
 const available = results.filter(item => item.status === 'fulfilled').map(item => item.value);
 const failed = results.flatMap((item, index) => item.status === 'rejected' ? [sources[index][0]] : []);
@@ -220,9 +254,12 @@ if (failed.length) console.warn('Unavailable boards:', failed.join(', '));
 if (!available.length) throw new Error('All employer feeds failed. Keeping the last deployed snapshot.');
 const uniqueJobs = new Map(available.flatMap(source => source.jobs).map(job => [job.url.split(/[?#]/)[0], job]));
 const jobs = [...uniqueJobs.values()].sort((a, b) => Number(b.india) - Number(a.india) || a.company.localeCompare(b.company) || a.title.localeCompare(b.title));
-await writeFile(process.argv[2] ?? new URL('../site/jobs.json', import.meta.url), JSON.stringify({
+const snapshot = {
   updatedAt: new Date().toISOString(), sources: available.map(({company, provider}) => ({company, provider})), failed, jobs
-}));
+};
+const output = process.argv[2] ?? fileURLToPath(new URL('../site/jobs.json', import.meta.url));
+await writeFile(output, JSON.stringify(snapshot));
+await writeInternships(join(dirname(output), 'internships.html'), snapshot);
 const indiaJobs = jobs.filter(job => job.india);
 console.log('Fetched %d India roles and %d India paid internships across %d available sources',
   indiaJobs.filter(job => job.kind === 'job').length,

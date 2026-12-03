@@ -40,7 +40,7 @@ function selectPanel() {
   const selected = Object.hasOwn(panels, hash) ? hash : 'jobs';
   for (const key of Object.keys(panels)) {
     byId(key).hidden = key !== selected;
-    const tab = document.querySelector('nav a[href="#' + key + '"]');
+    const tab = key === 'internships' ? document.querySelector('nav [data-panel=internships]') : document.querySelector('nav a[href="#' + key + '"]');
     if (key === selected) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
   }
