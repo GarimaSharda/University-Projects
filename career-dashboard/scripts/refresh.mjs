@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { writeInternships } from './internships-page.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { roles, terms, india } from '../site/catalog.mjs';
+import { deadlineDate } from '../site/deadlines.mjs';
 import { experienceRequirement } from './experience.mjs';
 import { classifyInternship, isInternship, paidEvidence } from './internships.mjs';
 
@@ -82,7 +83,7 @@ function summarize(job, company, provider) {
     id: provider + '-' + job.id, title, role, company, provider, location: [...new Set(location)].join(' · ') || 'Location not listed',
     india: job.indiaEligible === true || location.some(place => india.test(place) ||
       (internship && /\b(?:worldwide|work from anywhere|anywhere in the world)\b/i.test(place))),
-    remote: job.remote === true || location.some(place => /\b(?:remote|work from home)\b/i.test(place)), url: url.href, deadline: deadline?.slice(0, 300) ?? null,
+    remote: job.remote === true || location.some(place => /\b(?:remote|work from home)\b/i.test(place)), url: url.href, deadline: deadline?.slice(0, 300) ?? null, deadlineDate: deadlineDate(deadline),
     kind: internship ? 'internship' : 'job', experience: experience?.evidence.slice(0, 500) ?? null, pay: pay?.slice(0, 400) ?? null, skills: [...matches], requirements: [...new Set(requirements)].slice(0, 12).map(line => line.slice(0, 500))
   };
 }

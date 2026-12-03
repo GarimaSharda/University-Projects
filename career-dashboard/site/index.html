@@ -6,7 +6,7 @@
   <meta name="description" content="Track India's data and AI job market, compare skill demand and plan your study sessions.">
   <title>Career Radar | Data & AI</title>
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs?v=internship-page-3"></script>
+  <script type="module" src="./app.mjs?v=navigation-deadlines-4"></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -20,7 +20,7 @@
     <p class="sidebar-note">Data & AI careers</p>
   </aside>
   <main>
-    <header><div><p class="intro" id="region-label">India · Data & AI</p><h1 id="heading">Job market</h1></div><p id="freshness" role="status">Loading employer feeds…</p></header>
+    <header><div><p class="intro" id="region-label">India · Data & AI</p><h1 id="heading" tabindex="-1">Job market</h1></div><p id="freshness" role="status">Loading employer feeds…</p></header>
     <div class="filters card" id="filters">
       <label>Market<select id="market"><option>India</option><option>Global</option></select></label>
       <label>Role<select id="role"><option value="">All six roles</option></select></label>
@@ -29,7 +29,7 @@
     <section id="jobs" aria-labelledby="heading">
       <div id="listing-pane">
         <div id="summary" class="stats"></div>
-        <div class="section-head"><h2 id="listing-title">Open roles</h2><a id="linkedin" target="_blank" rel="noopener">Search LinkedIn</a></div>
+        <div class="section-head"><h2 id="listing-title">Open roles</h2><div class="actions"><label>Sort by<select id="deadline-sort"><option value="">Default order</option><option value="soonest">Deadline · soonest first</option><option value="latest">Deadline · latest first</option></select></label><a id="linkedin" target="_blank" rel="noopener">Search LinkedIn</a></div></div>
         <p class="muted" id="coverage"></p>
         <div id="listings" class="stack"></div>
         <button id="more" type="button" class="secondary" hidden>Show more jobs</button>
