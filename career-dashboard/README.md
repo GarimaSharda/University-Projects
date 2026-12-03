@@ -4,9 +4,10 @@ An India-first dashboard for Data Analyst, Data Scientist, ML Engineer, AI Engin
 
 - The feed includes postings with an explicit three- or four-year experience requirement, including open-ended and bounded ranges starting at three or four. It excludes postings with a detected minimum above four and displays the source line for review.
 - Job market includes employer links, extracted qualification excerpts and closing dates when stated in posting text. LinkedIn searches are direct links.
+- Paid internships appear in their own pane and require a stated stipend, explicit paid status, or disclosed salary. The three-to-four-year requirement applies to regular roles.
 - Skills radar counts each detected skill once per matching job. Rankings reflect the selected employer-feed sample and filters. Study starting points are curated.
 - Study tasks, dates, statuses and minutes stay in browser storage. JSON export and import support backups.
 
-The GitHub Pages workflow runs daily at 06:53 IST and on relevant pushes to main. In repository Settings â†’ Pages, select GitHub Actions as the publishing source. GitHub can delay scheduled runs. Refreshes use public Greenhouse, Lever and SmartRecruiters feeds and show the count of unavailable boards. An all-source failure leaves the existing deployment in place.
+The GitHub Pages workflow runs daily at 06:53 IST and on relevant pushes to main. In repository Settings â†’ Pages, select GitHub Actions as the publishing source. GitHub can delay scheduled runs. Refreshes use public employer feeds from Greenhouse, Lever, SmartRecruiters and Ashby, Amazon Jobs, and the Youth4work public job search API and show the count of unavailable boards. An all-source failure leaves the existing deployment in place.
 
 To refresh locally, use Node.js 20+ and run `node career-dashboard/scripts/refresh.mjs` from the repository root. Serve `career-dashboard/site` over HTTP, for example with `python -m http.server 8765 --directory career-dashboard/site`.

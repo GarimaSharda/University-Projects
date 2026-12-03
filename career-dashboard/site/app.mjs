@@ -1,12 +1,13 @@
 import { roles } from './catalog.mjs';
 
 const byId = id => document.getElementById(id);
-const panels = {jobs:'Job market', skills:'Skills radar', study:'Study tracker'};
+const panels = {jobs:'Job market', internships:'Paid internships', skills:'Skills radar', study:'Study tracker'};
 const storageKey = 'university-projects.career-radar.study.v1';
 const statuses = ['To do', 'In progress', 'Done'];
 let snapshot;
 let feedError = false;
 let limit = 20;
+let activePanel = 'jobs';
 let tasks = [];
 try { tasks = JSON.parse(localStorage.getItem(storageKey) ?? '[]'); } catch { /* Start with an empty plan. */ }
 
@@ -38,15 +39,17 @@ function selectPanel() {
   const hash = location.hash.slice(1);
   const selected = Object.hasOwn(panels, hash) ? hash : 'jobs';
   for (const key of Object.keys(panels)) {
-    byId(key).hidden = key !== selected;
+    if (key !== 'internships') byId(key).hidden = key !== selected && !(key === 'jobs' && selected === 'internships');
     const tab = document.querySelector('nav a[href="#' + key + '"]');
     if (key === selected) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
   }
+  activePanel = selected;
+  limit = 20;
   byId('heading').textContent = panels[selected];
   byId('filters').hidden = selected === 'study';
 }
-window.addEventListener('hashchange', selectPanel);
+window.addEventListener('hashchange', () => { selectPanel(); renderMarket(); });
 selectPanel();
 
 function jobCard(job) {
@@ -57,7 +60,7 @@ function jobCard(job) {
   head.append(identity, link('View posting', job.url));
   const chips = el('div', undefined, 'chips');
   chips.append(...job.skills.map(skill => el('span', skill, 'chip')));
-  card.append(head, el('p', job.experience, 'experience'), el('p', job.deadline || 'Closing date not listed', 'muted'), chips);
+  card.append(head, el('p', job.pay ?? job.experience, 'experience'), el('p', job.deadline || 'Closing date not listed', 'muted'), chips);
   if (job.requirements.length) {
     const details = el('details');
     const list = el('ul');
@@ -92,14 +95,18 @@ function renderMarket() {
   const query = byId('query').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   byId('region-label').textContent = market + ' · Data & AI';
   const keywords = role || Object.keys(roles).map(name => '"' + name + '"').join(' OR ');
-  byId('linkedin').href = 'https://www.linkedin.com/jobs/search/?' + new URLSearchParams({keywords, location: market === 'India' ? 'India' : ''});
+  const internships = activePanel === 'internships';
+  byId('listing-title').textContent = internships ? 'Open paid internships' : 'Open roles';
+  byId('linkedin').href = 'https://www.linkedin.com/jobs/search/?' + new URLSearchParams({keywords:internships ? '(' + keywords + ') AND internship' : keywords, location: market === 'India' ? 'India' : ''});
   const jobs = (snapshot?.jobs ?? []).filter(job => {
     const content = [job.title, job.company, job.location, ...job.skills].join(' ').toLowerCase();
-    return Boolean(job.experience) && (market !== 'India' || job.india) && (!role || job.role === role) && query.every(word => content.includes(word));
+    return (internships ? job.kind === 'internship' && job.pay : Boolean(job.experience)) && (market !== 'India' || job.india) && (!role || job.role === role) && query.every(word => content.includes(word));
   });
-  stats('summary', [[jobs.length, 'Matching jobs'], [new Set(jobs.map(job => job.company)).size, 'Employers'], [jobs.filter(job => job.deadline).length, 'With deadlines']]);
-  const empty = feedError ? 'The job snapshot could not be loaded.' : snapshot?.updatedAt ? 'No postings match these filters.' : 'Waiting for the first employer feed refresh.';
+  byId('coverage').textContent = (internships ? 'Employer-confirmed pay · ' : 'Explicit 3–4 year experience requirements · ') + (snapshot ? snapshot.sources.length + ' boards available' : 'Loading employer boards') + (snapshot?.failed.length ? ' · ' + snapshot.failed.length + ' unavailable' : '');
+  stats('summary', [[jobs.length, internships ? 'Matching internships' : 'Matching jobs'], [new Set(jobs.map(job => job.company)).size, 'Employers'], [jobs.filter(job => job.deadline).length, 'With deadlines']]);
+  const empty = feedError ? 'The job snapshot could not be loaded.' : snapshot?.updatedAt ? (internships ? 'No internships with confirmed pay match these filters.' : 'No postings match these filters.') : 'Waiting for the first employer feed refresh.';
   byId('listings').replaceChildren(...(jobs.length ? jobs.slice(0, limit).map(jobCard) : [el('p', empty, 'empty')]));
+  byId('more').textContent = internships ? 'Show more internships' : 'Show more jobs';
   byId('more').hidden = jobs.length <= limit;
   const counts = new Map();
   for (const job of jobs) for (const skill of job.skills) counts.set(skill, (counts.get(skill) ?? 0) + 1);
@@ -134,7 +141,6 @@ try {
   snapshot = await response.json();
   byId('freshness').textContent = snapshot.updatedAt ? 'Updated ' + new Intl.DateTimeFormat('en-IN', {dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Kolkata'}).format(new Date(snapshot.updatedAt)) + ' IST' : 'Awaiting first refresh';
   const coverage = byId('coverage');
-  coverage.textContent = 'Explicit 3–4 year experience requirements · ' + snapshot.sources.length + ' boards available' + (snapshot.failed.length ? ' · ' + snapshot.failed.length + ' unavailable' : '');
   if (snapshot.sources.length) coverage.title = snapshot.sources.map(source => source.company).join(', ');
 } catch {
   feedError = true;

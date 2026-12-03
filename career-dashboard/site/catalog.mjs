@@ -1,6 +1,6 @@
-﻿export const roles = {
-  "Data Analyst": [/\b(data|analytics|bi|business intelligence|product analytics) analyst\b|\banalyst[, –-]+ (data|analytics)\b/i, "SQL,Excel,Power BI,Tableau,Statistics"],
-  "Data Scientist": [/\bdata scien(tist|ce)\b/i, "Python,SQL,Statistics,Experimentation,scikit-learn"],
+export const roles = {
+  "Data Analyst": [/\b(data|analytics|bi|business intelligence|product analytics) analyst\b|\banalyst[, –-]+ (data|analytics)|\bbusiness intelligence engineer\b/i, "SQL,Excel,Power BI,Tableau,Statistics"],
+  "Data Scientist": [/\bdata scien(tist|ce)\b|\bapplied scientist\b/i, "Python,SQL,Statistics,Experimentation,scikit-learn"],
   "ML Engineer": [/\b(machine learning|ml|mlops) engineer\b/i, "Python,PyTorch,Docker,Kubernetes,MLOps"],
   "AI Engineer": [/\b(ai|genai|generative ai|llm|applied ai) engineer\b|\bengineer\b.*\b(ai|genai|llm)\b/i, "Python,LLMs,RAG,Evaluation,FastAPI"],
   "AI Consultant": [/\b(ai|genai|generative ai|artificial intelligence) consult(ant|ing)\b|\bconsultant\b.*\b(ai|genai)\b/i, "LLMs,Evaluation,AI Governance,Stakeholder Management"],
