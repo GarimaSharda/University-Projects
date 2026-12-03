@@ -1,0 +1,11 @@
+# Career Radar
+
+An India-first dashboard for Data Analyst, Data Scientist, ML Engineer, AI Engineer, AI Consultant and Data Consultant roles.
+
+- Job market includes employer links, extracted qualification excerpts and closing dates when stated in posting text. LinkedIn searches are direct links.
+- Skills radar counts each detected skill once per matching job. Rankings reflect the selected employer-feed sample and filters. Study starting points are curated.
+- Study tasks, dates, statuses and minutes stay in browser storage. JSON export and import support backups.
+
+The GitHub Pages workflow runs daily at 06:53 IST and on relevant pushes to main. In repository Settings → Pages, select GitHub Actions as the publishing source. GitHub can delay scheduled runs. Refreshes use public Greenhouse, Lever and SmartRecruiters feeds and show the count of unavailable boards. An all-source failure leaves the existing deployment in place.
+
+To refresh locally, use Node.js 20+ and run `node career-dashboard/scripts/refresh.mjs` from the repository root. Serve `career-dashboard/site` over HTTP, for example with `python -m http.server 8765 --directory career-dashboard/site`.

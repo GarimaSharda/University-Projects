@@ -1,0 +1,53 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Track India's data and AI job market, compare skill demand and plan your study sessions.">
+  <title>Career Radar | Data & AI</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#jobs"><span aria-hidden="true">◈</span> Career Radar</a>
+    <nav aria-label="Dashboard">
+      <a href="#jobs">Job market</a>
+      <a href="#skills">Skills radar</a>
+      <a href="#study">Study tracker</a>
+    </nav>
+    <p class="sidebar-note">Data & AI careers</p>
+  </aside>
+  <main>
+    <header><div><p class="intro" id="region-label">India · Data & AI</p><h1 id="heading">Job market</h1></div><p id="freshness" role="status">Loading employer feeds…</p></header>
+    <div class="filters card" id="filters">
+      <label>Market<select id="market"><option>India</option><option>Global</option></select></label>
+      <label>Role<select id="role"><option value="">All six roles</option></select></label>
+      <label>Search<input id="query" type="search" placeholder="City, company or skill"></label>
+    </div>
+    <section id="jobs" aria-labelledby="heading">
+      <div id="summary" class="stats"></div>
+      <div class="section-head"><h2>Open roles</h2><a id="linkedin" target="_blank" rel="noopener">Search LinkedIn</a></div>
+      <p class="muted" id="coverage"></p>
+      <div id="listings" class="stack"></div>
+      <button id="more" type="button" class="secondary" hidden>Show more jobs</button>
+    </section>
+    <section id="skills" aria-labelledby="heading" hidden>
+      <div class="card"><h2>Skills mentioned in postings</h2><p class="muted" id="sample"></p><div id="rankings"></div></div>
+      <div class="section-head"><h2>Study starting points</h2></div><div id="guides" class="guides"></div>
+    </section>
+    <section id="study" aria-labelledby="heading" hidden>
+      <p class="muted">Your plan is saved in this browser. Export a backup to move it to another device.</p>
+      <div id="study-stats" class="stats"></div>
+      <form id="study-form" class="card filters">
+        <label>Skill or task<input name="name" required maxlength="100" placeholder="Practice SQL window functions"></label>
+        <label>Target date<input name="date" type="date"></label>
+        <button>Add to plan</button>
+      </form>
+      <div class="section-head"><h2>Study plan</h2><div class="actions"><button type="button" id="export" class="secondary">Export</button><button type="button" id="import" class="secondary">Import</button><input id="backup" type="file" accept=".json,application/json" hidden></div></div>
+      <p id="study-message" role="status"></p>
+      <div id="tasks" class="stack"></div>
+    </section>
+  </main>
+</body>
+</html>

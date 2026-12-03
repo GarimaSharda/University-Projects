@@ -1,0 +1,45 @@
+name: Refresh and publish Career Radar
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'career-dashboard/**'
+      - '.github/workflows/career-dashboard.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/configure-pages@v5
+      - run: |
+          mkdir -p _site/career-dashboard
+          cp -R career-dashboard/site/. _site/career-dashboard/
+          node career-dashboard/scripts/refresh.mjs _site/career-dashboard/jobs.json
+          cp career-dashboard/landing.html _site/index.html
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
