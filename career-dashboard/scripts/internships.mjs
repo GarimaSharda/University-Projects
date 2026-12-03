@@ -26,7 +26,7 @@ export function paidEvidence(lines, salary) {
   if (lines.some(line => unpaid.test(line))) return null;
   if (salary) return salary;
   return lines.find(line => {
-    if (/\b(?:training|learning|education|wellness|travel|relocation|housing|meal|equipment) stipend\b|reimbursement|(?:may|might) (?:receive|include)|fees? (?:apply|payable)|pay to apply/i.test(line)) return false;
+    if (/\b(?:training|learning|education|wellness|travel|relocation|housing|meal|equipment) stipend\b|reimbursement|(?:may|might) (?:receive|include)|fees? (?:apply|payable)|pay to apply|\b(?:opportunity|chance|potential|possibility) (?:for|of|to convert to) (?:an? )?paid\b|\bpaid internship after\b|\b(?:salary|stipend|compensation) (?:only )?(?:after|upon conversion)\b/i.test(line)) return false;
     return /\bpaid (?:\w+ ){0,3}(?:internship|co[- ]?op)\b|\binternship (?:is|will be) paid\b|\b(?:competitive|monthly|internship|fixed) stipend\b|\bstipend (?:is |will be )?(?:provided|offered|paid)\b|\b(?:stipend|salary|compensation)\s*[:–-]?\s*(?:₹|inr\b|rs[.]?\s*\d|[\d,]+\s*(?:inr|per month|\/month))|\b(?:compensation|salary)\s*:\s*(?:\$|€|£)\s*\d/i.test(line);
   }) ?? null;
 }
