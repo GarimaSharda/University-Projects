@@ -1,4 +1,4 @@
-﻿import { writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -43,8 +43,8 @@ export async function writeInternships(path, snapshot) {
     <nav aria-label="Dashboard">
       <a href="./#jobs">Job market</a>
       <a href="./internships.html" aria-current="page">Paid internships</a>
-      <a href="./#skills">Skills radar</a>
-      <a href="./#study">Study tracker</a>
+      <a href="./skills.html">Skills radar</a>
+      <a href="./study.html">Study tracker</a>
     </nav>
     <p class="sidebar-note">Data &amp; AI careers</p>
   </aside>

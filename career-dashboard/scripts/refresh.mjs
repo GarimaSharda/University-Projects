@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeInternships } from './internships-page.mjs';
+import { writeSkills } from './skills-page.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { roles, terms, india } from '../site/catalog.mjs';
 import { deadlineDate } from '../site/deadlines.mjs';
@@ -261,6 +262,7 @@ const snapshot = {
 const output = process.argv[2] ?? fileURLToPath(new URL('../site/jobs.json', import.meta.url));
 await writeFile(output, JSON.stringify(snapshot));
 await writeInternships(join(dirname(output), 'internships.html'), snapshot);
+await writeSkills(join(dirname(output), 'skills.html'), snapshot);
 const indiaJobs = jobs.filter(job => job.india);
 console.log('Fetched %d India roles and %d India paid internships across %d available sources',
   indiaJobs.filter(job => job.kind === 'job').length,

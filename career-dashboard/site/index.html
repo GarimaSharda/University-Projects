@@ -6,16 +6,24 @@
   <meta name="description" content="Track India's data and AI job market, compare skill demand and plan your study sessions.">
   <title>Career Radar | Data & AI</title>
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs?v=navigation-deadlines-4"></script>
+  <script type="module" src="./app.mjs?v=job-market-5"></script>
+  <script>
+    function openDashboardPage() {
+      const links = {'#skills':'./skills.html', '#study':'./study.html', '#internships':'./internships.html'};
+      if (Object.prototype.hasOwnProperty.call(links, location.hash)) location.replace(links[location.hash]);
+    }
+    window.addEventListener('hashchange', openDashboardPage);
+    openDashboardPage();
+  </script>
 </head>
 <body>
   <aside class="sidebar">
     <a class="brand" href="#jobs"><span aria-hidden="true">◈</span> Career Radar</a>
     <nav aria-label="Dashboard">
-      <a href="#jobs">Job market</a>
-      <a href="./internships.html" data-panel="internships">Paid internships</a>
-      <a href="#skills">Skills radar</a>
-      <a href="#study">Study tracker</a>
+      <a href="./" aria-current="page">Job market</a>
+      <a href="./internships.html">Paid internships</a>
+      <a href="./skills.html">Skills radar</a>
+      <a href="./study.html">Study tracker</a>
     </nav>
     <p class="sidebar-note">Data & AI careers</p>
   </aside>
@@ -34,23 +42,6 @@
         <div id="listings" class="stack"></div>
         <button id="more" type="button" class="secondary" hidden>Show more jobs</button>
       </div
-    </section>
-    <section id="internships" aria-labelledby="heading" hidden></section>
-    <section id="skills" aria-labelledby="heading" hidden>
-      <div class="card"><h2>Skills mentioned in postings</h2><p class="muted" id="sample"></p><div id="rankings"></div></div>
-      <div class="section-head"><h2>Study starting points</h2></div><div id="guides" class="guides"></div>
-    </section>
-    <section id="study" aria-labelledby="heading" hidden>
-      <p class="muted">Your plan is saved in this browser. Export a backup to move it to another device.</p>
-      <div id="study-stats" class="stats"></div>
-      <form id="study-form" class="card filters">
-        <label>Skill or task<input name="name" required maxlength="100" placeholder="Practice SQL window functions"></label>
-        <label>Target date<input name="date" type="date"></label>
-        <button>Add to plan</button>
-      </form>
-      <div class="section-head"><h2>Study plan</h2><div class="actions"><button type="button" id="export" class="secondary">Export</button><button type="button" id="import" class="secondary">Import</button><input id="backup" type="file" accept=".json,application/json" hidden></div></div>
-      <p id="study-message" role="status"></p>
-      <div id="tasks" class="stack"></div>
     </section>
   </main>
 </body>

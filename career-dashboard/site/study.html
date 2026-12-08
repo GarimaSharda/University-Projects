@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Track India's data and AI job market, compare skill demand and plan your study sessions.">
+  <title>Study tracker | Career Radar</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./study.js?v=1" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./"><span aria-hidden="true">◈</span> Career Radar</a>
+    <nav aria-label="Dashboard">
+      <a href="./">Job market</a>
+      <a href="./internships.html">Paid internships</a>
+      <a href="./skills.html">Skills radar</a>
+      <a href="./study.html" aria-current="page">Study tracker</a>
+    </nav>
+    <p class="sidebar-note">Data & AI careers</p>
+  </aside>
+  <main>
+    <header><h1 id="heading">Study tracker</h1></header><noscript><p class="empty">Enable JavaScript to add or update study tasks.</p></noscript>
+    <section id="study" aria-labelledby="heading">
+      <p class="muted">Your plan is saved in this browser. Export a backup to move it to another device.</p>
+      <div id="study-stats" class="stats"></div>
+      <form id="study-form" class="card filters">
+        <label>Skill or task<input name="name" required maxlength="100" placeholder="Practice SQL window functions"></label>
+        <label>Target date<input name="date" type="date"></label>
+        <button>Add to plan</button>
+      </form>
+      <div class="section-head"><h2>Study plan</h2><div class="actions"><button type="button" id="export" class="secondary">Export</button><button type="button" id="import" class="secondary">Import</button><input id="backup" type="file" accept=".json,application/json" hidden></div></div>
+      <p id="study-message" role="status"></p>
+      <div id="tasks" class="stack"></div>
+    </section>
+  </main>
+</body>
+</html>
